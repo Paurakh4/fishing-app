@@ -1,0 +1,1352 @@
+
+# PRODUCT REQUIREMENTS DOCUMENT (PRD)
+# Alaska Fishing App
+
+---
+
+## 1. EXECUTIVE SUMMARY
+
+### 1.1 Product Overview
+**Product Name:** Alaska Fishing App (working title)
+**Product Type:** Mobile Application (iOS & Android)
+**Target Market:** Alaska sport fishermen (residents and tourists)
+**Primary Goal:** Provide a comprehensive, location-aware fishing companion app that centralizes all Alaska Department of Fish & Game (ADFG) public data, regulations, and real-time fishing information.
+
+### 1.2 Problem Statement
+Alaska fishermen currently must navigate multiple websites, PDFs, and sources to:
+- Check current fishing regulations by location
+- Monitor emergency closure orders
+- Find fishing reports and fish counts
+- Locate boat launches and stocked waters
+- Manage fishing licenses and harvest records
+- Plan fishing trips with weather and tide information
+
+This fragmented experience leads to confusion, potential violations, and missed fishing opportunities.
+
+### 1.3 Solution
+A unified mobile app that aggregates all ADFG public data with offline capabilities, GPS-based location awareness, real-time alerts, and trip planning tools specifically designed for Alaska's unique fishing environment.
+
+### 1.4 Success Metrics
+- **Downloads:** 50,000+ in first year (Alaska resident population: ~733,000)
+- **Monthly Active Users:** 15,000+ during peak season (May-September)
+- **User Retention:** 60%+ month-over-month during fishing season
+- **Emergency Order Alert Engagement:** 80%+ open rate
+- **App Store Rating:** 4.5+ stars
+- **Citation Reduction:** Measurable decrease in fishing violation tickets (partner with ADFG)
+
+---
+
+## 2. DATA SOURCES & API ENDPOINTS
+
+### 2.1 Primary Data Source: Alaska Department of Fish & Game (ADFG)
+**Base URL:** https://www.adfg.alaska.gov/
+
+### 2.2 Data Source Mapping
+
+#### A. Sport Fishing Reports
+**URL:** https://www.adfg.alaska.gov/sf/FishingReports/
+**Update Frequency:** Weekly (more frequent in summer)
+**Data Format:** HTML (requires scraping)
+**Data Points:**
+- Report date and author
+- Water body name and location
+- Target species and catch rates
+- Water conditions (flow, temperature, clarity)
+- Recommended techniques and gear
+- Recent regulation changes
+**Regions:**
+- Southeast: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R1.Home
+- Southcentral: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R2.Home
+- Interior: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R3.Home
+
+#### B. Emergency Orders & Press Releases
+**URL:** https://www.adfg.alaska.gov/sf/EONR/
+**Update Frequency:** Real-time (as issued)
+**Priority Level:** CRITICAL - Push notification required
+**Data Format:** HTML with PDF attachments
+**Data Points:**
+- Order number and effective date
+- Geographic area affected
+- Species and fishery type
+- Regulation changes (closures, bag limits, gear restrictions)
+- Expiration date (if temporary)
+**Regional URLs:**
+- Southeast: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R1
+- Southcentral: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R2
+- Interior: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R3
+- Southwest: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R4
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R5
+
+#### C. Fish Counts (Escapement Data)
+**URL:** https://www.adfg.alaska.gov/sf/FishCounts/
+**Update Frequency:** Daily during salmon runs
+**Data Format:** Database query interface (requires API or scraping)
+**Data Points:**
+- Counting station location
+- Daily fish counts by species
+- Cumulative season counts
+- Historical comparison data (5-year average)
+- Counting method (weir, sonar, tower)
+**Popular Stations:**
+- Kenai River (late-run sockeye)
+- Kasilof River (sockeye)
+- Russian River (early & late run)
+- Copper River (Miles Lake)
+**Additional URLs:**
+- Upper Cook Inlet: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareaucicatch.ucimain
+- Copper River: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareacoppercatch.salmonescape
+
+#### D. Fish Stocking Database
+**URL:** https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main
+**Update Frequency:** Weekly during stocking season
+**Data Format:** Database search interface
+**Data Points:**
+- Location name and coordinates
+- Stocking date
+- Species stocked (rainbow trout, Arctic char, coho, chinook)
+- Number of fish stocked
+- Average size
+- Ploidy (diploid/triploid)
+**Search Options:**
+- By area/region
+- By species
+- By date range
+- By specific location
+
+#### E. Fishing Regulations
+**URL:** https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.main
+**Update Frequency:** Annually (April 15) + emergency orders
+**Data Format:** PDF documents + HTML pages
+**Categories:**
+- Sport Fishing: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sport
+- Subsistence: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.subsistence
+- Personal Use: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.pu
+- Commercial: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.commercial
+**Regional Regulations:**
+- Southeast: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.se_sportfish
+- Southcentral: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sc_sportfish
+- Interior: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.int_sportfish
+- Southwest: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sw_sportfish
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.ayk_sportfish
+
+#### F. License Information
+**URL:** https://www.adfg.alaska.gov/index.cfm?adfg=license.main
+**Online Purchase:** https://www.adfg.alaska.gov/Store/
+**Data Points:**
+- License types and requirements
+- Resident vs non-resident pricing
+- Age exemptions
+- King Salmon Stamp requirement
+- Harvest record requirements
+**License Types:**
+- Sport Fishing License: https://www.adfg.alaska.gov/index.cfm?adfg=license.general
+- King Salmon Stamp: Required for king salmon fishing
+- Military/Senior discounts
+
+#### G. Species Information
+**URL:** https://www.adfg.alaska.gov/index.cfm?adfg=animals.listall
+**URL (Fish Species):** https://www.adfg.alaska.gov/index.cfm?adfg=species.main
+**Data Format:** HTML with images
+**Data Points:**
+- Common and scientific names
+- Physical description and identification features
+- Range and habitat
+- Life history
+- Fishing information
+- Conservation status
+
+#### H. Boat Launch & Access Points
+**URL:** https://www.adfg.alaska.gov/index.cfm?adfg=uselicense.docksramps
+**Data Format:** HTML (limited data, may need supplementary sources)
+**Data Points:**
+- Location name and coordinates
+- Facility type (paved ramp, beach access, dock)
+- Parking availability
+- Fees and hours
+- Accessibility
+
+### 2.3 Third-Party Data Sources
+
+#### Weather & Marine Forecasts
+**Provider:** NOAA National Weather Service
+**API:** National Weather Service API (weather.gov)
+**Marine Forecasts:** https://www.ndbc.noaa.gov/
+**Data Points:**
+- Current conditions
+- 7-day forecast
+- Marine forecasts
+- Weather alerts
+
+#### Tide Information
+**Provider:** NOAA Tides & Currents
+**API:** https://tidesandcurrents.noaa.gov/api/
+**Data Points:**
+- High/low tide times
+- Tide height predictions
+- Current information
+
+#### Solunar Data
+**Provider:** Third-party solunar API or calculation
+**Data Points:**
+- Major and minor feeding periods
+- Moon phase
+- Sunrise/sunset times
+
+#### Mapping
+**Provider:** Google Maps Platform or Mapbox
+**APIs:**
+- Maps SDK for Mobile
+- Geocoding API
+- Directions API
+- Places API
+
+---
+
+## 3. FEATURES & REQUIREMENTS
+
+### 3.1 Feature Priority Framework
+**P0 (Must Have - MVP):** Critical for launch
+**P1 (Should Have):** Important but can be added post-launch
+**P2 (Nice to Have):** Future enhancements
+
+---
+
+### FEATURE 1: INTERACTIVE MAP (HOME SCREEN)
+**Priority:** P0
+**User Story:** As a fisherman, I want to see all fishing-related locations on a map so I can plan where to fish.
+
+#### Requirements:
+**FR-1.1** Display interactive map centered on user's current GPS location
+**FR-1.2** Show map pins for:
+  - Boat launches (blue pin)
+  - Recently stocked lakes (green pin with date badge)
+  - Fish counting stations (orange pin)
+  - Active emergency closure areas (red boundary overlay)
+**FR-1.3** Map layers toggle:
+  - Management areas boundaries
+  - Stocked waters (last 30 days)
+  - Boat launches
+  - Fish counting stations
+  - Emergency closures
+**FR-1.4** Tap pin to show info card with:
+  - Location name
+  - Distance from current location
+  - Quick stats (last stocking date, current fish count, etc.)
+  - "Get Directions" button
+  - "View Details" button
+**FR-1.5** Search bar for water bodies, locations, or addresses
+**FR-1.6** "Near Me" filter (show only locations within X miles)
+**FR-1.7** Offline map download by region (download map tiles for offline use)
+**FR-1.8** Distance measurement tool
+
+**Data Sources:**
+- ADFG Stocking Database: https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main
+- ADFG Fish Counts: https://www.adfg.alaska.gov/sf/FishCounts/
+- ADFG Emergency Orders: https://www.adfg.alaska.gov/sf/EONR/
+- Google Maps/Mapbox for base map
+
+**Technical Notes:**
+- Use clustering for dense pin areas
+- Implement map caching for offline
+- Update emergency closure overlays every hour
+- Refresh stocking pins daily
+
+---
+
+### FEATURE 2: FISHING REPORTS
+**Priority:** P0
+**User Story:** As a fisherman, I want to read recent fishing reports so I know where fish are biting and what techniques work.
+
+#### Requirements:
+**FR-2.1** Display list of fishing reports with:
+  - Report title and water body
+  - Publication date
+  - Region (Southeast/Southcentral/Interior)
+  - Preview snippet (first 100 characters)
+**FR-2.2** Filter by:
+  - Region (multi-select)
+  - Target species (salmon, trout, halibut, etc.)
+  - Date range (last 7/30/90 days)
+  - Water body search
+**FR-2.3** Report detail view showing:
+  - Full report text
+  - Author/biologist name
+  - Water conditions
+  - Recommended techniques
+  - Recent catch success
+  - Related emergency orders (if any)
+**FR-2.4** Bookmark favorite reports
+**FR-2.5** Share report via text/email/social
+**FR-2.6** "Notify me" for specific water bodies
+**FR-2.7** Offline access to downloaded reports
+**FR-2.8** Historical reports archive (past seasons)
+
+**Data Sources:**
+- Southeast Reports: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R1.Home
+- Southcentral Reports: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R2.Home
+- Interior Reports: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R3.Home
+
+**Update Schedule:**
+- Check for new reports: Every 6 hours during peak season, daily in off-season
+- Push notification if new report matches user's saved locations
+
+---
+
+### FEATURE 3: EMERGENCY ORDERS & CLOSURES
+**Priority:** P0 (CRITICAL)
+**User Story:** As a fisherman, I need to know about emergency closures and regulation changes to avoid citations and fish legally.
+
+#### Requirements:
+**FR-3.1** Display all active emergency orders with:
+  - Order number and title
+  - Effective date and expiration (if applicable)
+  - Geographic area affected
+  - Summary of changes (closure, bag limit change, etc.)
+  - Status badge (ACTIVE, EXPIRED, UPCOMING)
+**FR-3.2** CRITICAL: Push notifications for:
+  - New emergency orders in user's saved regions
+  - Emergency orders affecting user's current GPS location
+  - Expiring orders (24-hour warning)
+**FR-3.3** Filter by:
+  - Region (all five regions)
+  - Status (active/expired)
+  - Fishery type (sport/personal use/subsistence)
+  - Species affected
+**FR-3.4** Order detail view showing:
+  - Full order text
+  - PDF attachment (if available)
+  - Map showing affected area
+  - Regulation summary (before/after comparison)
+  - Related fishing reports
+**FR-3.5** Map overlay showing closed areas in red
+**FR-3.6** "Save this order" bookmark
+**FR-3.7** Share order via text/email
+**FR-3.8** Offline access to downloaded orders
+**FR-3.9** Alert banner on home screen when active orders affect current location
+
+**Data Sources:**
+- Southeast: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R1
+- Southcentral: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R2
+- Interior: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R3
+- Southwest: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R4
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R5
+
+**Update Schedule:**
+- Check for new orders: Every 30 minutes
+- Immediate push notification when new order detected
+
+**Technical Notes:**
+- Implement geofencing for location-based alerts
+- Parse PDF attachments to extract text
+- Calculate expiration countdown timers
+
+---
+
+### FEATURE 4: REGULATIONS GUIDE
+**Priority:** P0
+**User Story:** As a fisherman, I need quick access to fishing regulations for my location so I know bag limits, size restrictions, and legal gear.
+
+#### Requirements:
+**FR-4.1** Location-aware regulation display:
+  - Auto-detect current GPS location
+  - Show applicable regulations for that area
+  - Management area name and map
+**FR-4.2** Manual location selection:
+  - Search by water body name
+  - Search by management area
+  - Browse by region
+**FR-4.3** Display regulations organized by:
+  - Bag and possession limits
+  - Size restrictions
+  - Season dates (open/closed)
+  - Methods and means (bait restrictions, hook limits, gear)
+  - Special provisions
+**FR-4.4** Resident vs non-resident toggle
+**FR-4.5** Species-specific lookup:
+  - Select species to see all regulations
+  - Quick reference cards (e.g., "Kenai River King Salmon")
+**FR-4.6** Visual indicators:
+  - Green = OPEN season
+  - Red = CLOSED season
+  - Yellow = SPECIAL RESTRICTIONS
+**FR-4.7** "Am I legal?" quick checker:
+  - User inputs: location, species, size, quantity
+  - App validates against regulations
+**FR-4.8** Downloadable regulation book PDFs
+**FR-4.9** Offline access to all regulations
+**FR-4.10** Regulation change history
+**FR-4.11** Link to related emergency orders
+
+**Data Sources:**
+- Main Regulations: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.main
+- Sport Fishing: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sport
+- Southeast: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.se_sportfish
+- Southcentral: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sc_sportfish
+- Interior: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.int_sportfish
+- Southwest: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sw_sportfish
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.ayk_sportfish
+
+**Update Schedule:**
+- Annual update: April 15
+- Real-time updates via emergency orders
+
+---
+
+### FEATURE 5: SPECIES IDENTIFICATION
+**Priority:** P1
+**User Story:** As a fisherman, I need to identify fish I catch to ensure I'm keeping only legal species and sizes.
+
+#### Requirements:
+**FR-5.1** Species database with:
+  - High-quality photos (multiple angles)
+  - Common and scientific names
+  - Physical description
+  - Identification features (markings, fin counts, etc.)
+  - Similar species comparison
+  - Range map
+**FR-5.2** Browse by:
+  - Fish family (salmon, trout, char, rockfish, etc.)
+  - Alphabetical list
+  - Region/habitat
+**FR-5.3** Search by name or characteristics
+**FR-5.4** Camera measurement tool:
+  - Use phone camera to measure fish length
+  - Overlay ruler on screen
+  - Compare to legal size limits
+**FR-5.5** "Is this legal size?" checker:
+  - User selects species and location
+  - App shows minimum/maximum size limits
+  - Visual guide (ruler overlay)
+**FR-5.6** Side-by-side comparison mode:
+  - Compare similar species (e.g., dolly varden vs Arctic char)
+**FR-5.7** Species-specific regulations link
+**FR-5.8** Offline species database
+
+**Data Sources:**
+- ADFG Species List: https://www.adfg.alaska.gov/index.cfm?adfg=animals.listall
+- ADFG Fish Species: https://www.adfg.alaska.gov/index.cfm?adfg=species.main
+
+**Target Species Count:** 50+ common Alaska sport fish
+
+---
+
+### FEATURE 6: FISH COUNTS & RUN TIMING
+**Priority:** P1
+**User Story:** As a salmon fisherman, I want to track fish counts at counting stations so I know when peak runs occur.
+
+#### Requirements:
+**FR-6.1** List of counting stations with:
+  - Station name and location
+  - Target species
+  - Current count (today)
+  - Cumulative count (season total)
+  - Last update timestamp
+**FR-6.2** Map view of all counting stations
+**FR-6.3** Station detail view with:
+  - Daily count graph (last 30 days)
+  - Cumulative count graph
+  - Historical comparison (current year vs 5-year average)
+  - Peak run prediction (based on historical data)
+  - Counting method (weir/sonar/tower)
+**FR-6.4** Filter by:
+  - Region
+  - Species
+  - Active stations only
+**FR-6.5** Set count alerts:
+  - "Notify me when [station] exceeds [X] fish per day"
+  - "Notify me when cumulative count reaches [X]"
+**FR-6.6** Historical data viewer (past seasons)
+**FR-6.7** Compare multiple stations
+**FR-6.8** Export data as CSV
+
+**Data Sources:**
+- ADFG Fish Counts: https://www.adfg.alaska.gov/sf/FishCounts/
+- Upper Cook Inlet: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareaucicatch.ucimain
+- Copper River: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareacoppercatch.salmonescape
+
+**Update Schedule:**
+- Daily during active counting season
+- Historical data: static, updated annually
+
+**Popular Stations to Prioritize:**
+- Kenai River (late-run sockeye)
+- Kasilof River (sockeye)
+- Russian River (early & late run)
+- Copper River (Miles Lake)
+- Little Susitna (chinook & coho)
+- Deshka River (chinook)
+
+---
+
+### FEATURE 7: STOCKING REPORTS
+**Priority:** P1
+**User Story:** As a lake fisherman, I want to know which lakes were recently stocked so I can fish newly stocked waters.
+
+#### Requirements:
+**FR-7.1** "Recently Stocked" list showing:
+  - Location name
+  - Stocking date
+  - Species stocked
+  - Number of fish
+  - Average size
+  - Distance from current location
+**FR-7.2** Filter by:
+  - Date range (last 7/14/30/90 days)
+  - Species (rainbow, char, coho, chinook)
+  - Region/area
+  - Road accessibility
+**FR-7.3** "Upcoming Stocking" calendar (if data available)
+**FR-7.4** Map view of stocked locations with color-coded pins:
+  - Dark green: Stocked within 7 days
+  - Light green: Stocked within 30 days
+  - Gray: Stocked >30 days ago
+**FR-7.5** Location detail view:
+  - All stocking history for that location
+  - Species stocked historically
+  - Stocking frequency
+  - Access information
+  - Related fishing reports
+  - Get directions
+**FR-7.6** "Notify me when [location] is stocked"
+**FR-7.7** Ploidy information (diploid/triploid)
+**FR-7.8** Historical stocking data (1998-present)
+**FR-7.9** Export stocking data
+
+**Data Sources:**
+- ADFG Stocking Database: https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main
+
+**Update Schedule:**
+- Check for new stockings: Daily during stocking season (April-October)
+- Historical data: Static, updated annually
+
+---
+
+### FEATURE 8: BOAT LAUNCH FINDER
+**Priority:** P1
+**User Story:** As a boat fisherman, I need to find boat launches near my fishing destination with information about facilities and access.
+
+#### Requirements:
+**FR-8.1** List of boat launches with:
+  - Launch name and location
+  - Distance from current location
+  - Launch type (paved ramp, gravel, beach access, dock)
+  - Facilities available
+**FR-8.2** Filter by:
+  - Region
+  - Launch type
+  - Facilities (parking, restrooms, fees)
+  - Water type (freshwater/saltwater)
+**FR-8.3** Map view of all launches
+**FR-8.4** Launch detail view:
+  - Address and coordinates
+  - Photos (user-submitted + ADFG)
+  - Launch type and condition
+  - Parking spaces available
+  - Fees and hours
+  - Restroom availability
+  - Accessibility information
+  - Current tide (for coastal launches)
+  - User ratings and reviews
+  - "Report Current Conditions"
+  - Get directions
+**FR-8.5** User-submitted updates:
+  - Upload photos
+  - Rate launch (1-5 stars)
+  - Report conditions (open/closed, maintenance issues)
+**FR-8.6** "Launches Near [Water Body]" search
+**FR-8.7** Save favorite launches
+
+**Data Sources:**
+- ADFG: https://www.adfg.alaska.gov/index.cfm?adfg=uselicense.docksramps (limited)
+- User contributions
+- May need to compile from other Alaska recreation databases
+
+**Update Schedule:**
+- Static data: Quarterly updates
+- User-submitted content: Real-time
+
+---
+
+### FEATURE 9: LICENSE MANAGER
+**Priority:** P0
+**User Story:** As a fisherman, I need to carry my fishing license digitally and track my harvest records.
+
+#### Requirements:
+**FR-9.1** Digital license wallet:
+  - Display license holder name
+  - License number
+  - License type (resident/non-resident)
+  - Expiration date
+  - QR code for enforcement scanning
+**FR-9.2** Add license options:
+  - Link to ADFG online store for purchase
+  - Manual entry of existing license
+  - Photo upload of paper license
+**FR-9.3** King Salmon Stamp tracker:
+  - Show if stamp is purchased
+  - Stamp expiration
+  - King salmon harvest log (required)
+**FR-9.4** Harvest record keeping:
+  - Required for: King salmon, lingcod, rockfish
+  - Log: Date, location, species, length
+  - Sign-in-app signature
+  - Export harvest records
+**FR-9.5** License expiration reminders:
+  - Push notification 30/14/7 days before expiration
+  - In-app renewal link
+**FR-9.6** "What license do I need?" tool:
+  - User inputs: residency, age, target species, location
+  - App recommends license type
+  - Show pricing
+**FR-9.7** Multiple license profiles (family members)
+**FR-9.8** Backup/sync to cloud
+
+**Data Sources:**
+- ADFG License Info: https://www.adfg.alaska.gov/index.cfm?adfg=license.main
+- ADFG Store: https://www.adfg.alaska.gov/Store/
+- Sport Fishing Licenses: https://www.adfg.alaska.gov/index.cfm?adfg=license.general
+
+**Technical Notes:**
+- Implement secure storage for license data
+- Generate QR code from license number
+- Offline access to stored licenses
+
+---
+
+### FEATURE 10: WEATHER & TIDES
+**Priority:** P1
+**User Story:** As a fisherman, I need current weather and tide information to plan safe and successful fishing trips.
+
+#### Requirements:
+**FR-10.1** Current conditions display:
+  - Temperature
+  - Wind speed and direction
+  - Conditions (sunny, cloudy, rain)
+  - Precipitation chance
+  - Visibility
+**FR-10.2** Hourly forecast (next 48 hours)
+**FR-10.3** 7-day forecast
+**FR-10.4** Marine forecast (for coastal areas):
+  - Wave height
+  - Small craft advisories
+  - Offshore wind
+**FR-10.5** Tide chart (for coastal locations):
+  - High/low tide times
+  - Tide height graph (24 hours)
+  - Current tidal state (rising/falling/slack)
+**FR-10.6** Solunar calendar:
+  - Major and minor feeding periods
+  - Moon phase
+  - Sunrise/sunset times
+  - "Best fishing times" indicator
+**FR-10.7** Water temperature (where available)
+**FR-10.8** Weather alerts (severe weather warnings)
+**FR-10.9** Location-based weather:
+  - Auto-detect current location
+  - Save multiple locations
+  - Search by location name
+**FR-10.10** Historical weather data
+
+**Data Sources:**
+- NOAA National Weather Service API: https://www.weather.gov/documentation/services-web-api
+- NOAA Tides & Currents: https://tidesandcurrents.noaa.gov/api/
+- NOAA Marine Forecasts: https://www.ndbc.noaa.gov/
+- Solunar: Third-party API or calculation library
+
+**Update Schedule:**
+- Weather: Every 1 hour
+- Tides: Daily (predictions available months in advance)
+- Solunar: Calculate daily
+
+---
+
+### FEATURE 11: TRIP PLANNER
+**Priority:** P2
+**User Story:** As a fisherman, I want to plan multi-day fishing trips with all necessary information in one place.
+
+#### Requirements:
+**FR-11.1** Create trip workflow:
+  - Trip name and dates
+  - Add locations from map
+  - Add water bodies/fishing spots
+**FR-11.2** Trip dashboard showing:
+  - Trip dates and duration
+  - Locations on map
+  - Weather forecast for dates
+  - Applicable regulations summary
+  - Recent fishing reports for locations
+  - Nearby boat launches
+  - Stocking information
+**FR-11.3** Checklist generator:
+  - Auto-generate based on trip type
+  - Gear checklist
+  - License requirements
+  - Permit requirements
+  - Check off completed items
+**FR-11.4** Packing list:
+  - Customizable items
+  - Seasonal recommendations
+**FR-11.5** Share trip with friends:
+  - Share via link or email
+  - Collaborative trip planning
+**FR-11.6** Export to calendar (iCal)
+**FR-11.7** Trip notes and custom waypoints
+**FR-11.8** Budget tracker (optional)
+**FR-11.9** Trip history/archive
+
+---
+
+### FEATURE 12: CATCH LOG & STATISTICS
+**Priority:** P2
+**User Story:** As a fisherman, I want to log my catches to track my success and fulfill harvest reporting requirements.
+
+#### Requirements:
+**FR-12.1** Add catch form:
+  - Date and time (auto-filled)
+  - Location (GPS auto-capture)
+  - Species (dropdown)
+  - Length and weight
+  - Photo upload
+  - Kept or released
+  - Notes (bait, technique, conditions)
+**FR-12.2** Required harvest reporting:
+  - Flag species requiring reporting (king salmon, lingcod, rockfish)
+  - In-app signature for harvest record
+**FR-12.3** Catch gallery:
+  - Grid view of catch photos
+  - Filter by species, date, location
+  - Sort by size, date
+**FR-12.4** Personal statistics:
+  - Total catches
+  - Species breakdown (pie chart)
+  - Biggest catch per species
+  - Most successful locations (heatmap)
+  - Success rate over time
+  - Favorite species
+**FR-12.5** Share catches:
+  - Social media integration
+  - In-app photo editor (crop, filter)
+  - Privacy settings (public/private)
+**FR-12.6** Export data:
+  - CSV export
+  - PDF trip reports
+**FR-12.7** Community features (optional):
+  - Compare with community averages
+  - Leaderboards (optional)
+
+---
+
+## 4. USER INTERFACE SPECIFICATIONS
+
+### 4.1 Navigation Structure
+**Bottom Tab Bar (5 tabs):**
+1. **Home** - Map view with quick access
+2. **Reports** - Fishing reports
+3. **Regulations** - Rules and emergency orders
+4. **License** - Digital license wallet
+5. **More** - Settings, trip planner, catch log, etc.
+
+### 4.2 Key Screens
+
+#### Screen 1: Home/Dashboard (Map)
+- Full-screen map
+- Bottom sheet with quick actions
+- Floating action button: "Emergency Orders" (if active)
+- Top bar: Search, location selector, layers toggle
+- Banner alert for emergency orders affecting current location
+
+#### Screen 2: Fishing Reports
+- List view with filter bar
+- Region tabs (Southeast/Southcentral/Interior)
+- Search bar
+- Pull-to-refresh
+- Report cards: Title, date, snippet, bookmark icon
+
+#### Screen 3: Emergency Orders
+- Alert count badge on tab
+- Filter bar: Region, status
+- List of orders: Number, title, effective date, status badge
+- Map view toggle
+- Detail view: Full order, map, PDF link
+
+#### Screen 4: Regulations
+- Location header (current area)
+- Manual location search
+- Regulation sections (collapsible)
+- Visual status indicators (open/closed)
+- Quick reference cards
+- "Am I legal?" checker button
+
+#### Screen 5: Species ID
+- Grid view of species
+- Search bar
+- Camera measurement tool button
+- Detail view: Photos, description, similar species, regulations
+
+#### Screen 6: Fish Counts
+- Map view toggle
+- List of stations: Name, today's count, cumulative
+- Detail view: Graphs, historical comparison
+- Set alert button
+
+#### Screen 7: Stocking
+- "Recently Stocked" default view
+- Filter bar
+- Map toggle
+- List cards: Location, date, species, count
+- Detail view: History, directions
+
+#### Screen 8: Launch Finder
+- List/map toggle
+- Filter bar
+- Launch cards: Name, distance, type, rating
+- Detail view: Photos, facilities, tide chart, directions
+
+#### Screen 9: License Wallet
+- Digital license card (front/center)
+- QR code display
+- Expiration countdown
+- "Buy License" button
+- Harvest record section
+- Multiple licenses (swipe)
+
+#### Screen 10: Weather
+- Location selector
+- Current conditions card
+- Hourly timeline (horizontal scroll)
+- 7-day forecast list
+- Tide chart (if coastal)
+- Solunar calendar
+- Alerts banner
+
+#### Screen 11: Trip Planner
+- "Create Trip" button
+- List of trips (upcoming/past)
+- Trip detail: Map, locations, weather, checklist
+- Edit/share buttons
+
+#### Screen 12: Catch Log
+- "Add Catch" FAB
+- Gallery view (grid of photos)
+- Statistics dashboard
+- Heatmap of locations
+- Filter/sort options
+
+#### Screen 13: Settings/Profile
+- User information
+- Notification preferences
+- Saved locations management
+- Offline map downloads
+- Units (imperial/metric)
+- About/Help
+- Logout
+
+### 4.3 Design System
+
+#### Color Palette
+- **Primary:** Deep Blue (#003D5C) - Professional, water
+- **Secondary:** Forest Green (#2D5016) - Alaska wilderness
+- **Accent:** Salmon Orange (#FF6B35) - Action items, alerts
+- **Success:** Green (#4CAF50) - Open seasons, legal catches
+- **Warning:** Yellow (#FFC107) - Restrictions, warnings
+- **Danger:** Red (#F44336) - Closures, violations
+- **Background:** White (#FFFFFF) / Dark Gray (#121212) for dark mode
+- **Text:** Dark Gray (#212121) / White (#FFFFFF) for dark mode
+
+#### Typography
+- **Headings:** SF Pro Display (iOS) / Roboto Bold (Android) - 18-24pt
+- **Body:** SF Pro Text (iOS) / Roboto Regular (Android) - 14-16pt
+- **Captions:** 12pt
+- High contrast ratio (WCAG AA compliant)
+
+#### Icons
+- Material Icons or SF Symbols
+- Custom icons for species, fishing gear
+
+#### Components
+- **Cards:** Rounded corners (8px), subtle shadow, white background
+- **Buttons:** Primary (filled, accent color), Secondary (outlined), Text
+- **Lists:** Dividers, swipe actions
+- **Maps:** Custom pin designs for each location type
+- **Charts:** Line graphs for fish counts, bar charts for statistics
+
+### 4.4 Accessibility
+- VoiceOver/TalkBack support
+- Dynamic type sizing
+- High contrast mode
+- Color blind friendly (not relying solely on color)
+- Minimum touch target size: 44x44pt (iOS) / 48x48dp (Android)
+
+---
+
+## 5. TECHNICAL SPECIFICATIONS
+
+### 5.1 Platform Requirements
+- **iOS:** 14.0+ (iPhone and iPad)
+- **Android:** 8.0+ (API Level 26+)
+- **Development Framework:** React Native or Flutter (cross-platform) OR Native (Swift/Kotlin)
+
+### 5.2 Architecture
+- **Frontend:** Mobile app (iOS/Android)
+- **Backend:** REST API server (Node.js/Python)
+- **Database:** PostgreSQL (relational data), Redis (caching)
+- **Storage:** AWS S3 (images, PDFs)
+- **Maps:** Google Maps Platform or Mapbox
+- **Push Notifications:** Firebase Cloud Messaging
+
+### 5.3 Data Flow
+1. **Scheduled Jobs:** Backend scrapes ADFG website every X hours/minutes
+2. **Data Processing:** Parse HTML/PDFs, extract structured data
+3. **Database Update:** Store in PostgreSQL
+4. **Cache Layer:** Redis for frequently accessed data
+5. **Push Notifications:** Trigger on emergency orders
+6. **Mobile App:** REST API requests, offline caching
+
+### 5.4 Offline Functionality
+- **Offline Maps:** Download map tiles per region (1-2 GB per region)
+- **Regulations:** Full regulation text cached
+- **Species Database:** All species data and images
+- **Fishing Reports:** Last 30 days cached
+- **Emergency Orders:** Active orders cached
+- **Sync:** Background sync when online
+
+### 5.5 Data Scraping Strategy
+
+#### Web Scraping Requirements
+**Tools:**
+- Puppeteer/Playwright for JavaScript-rendered pages
+- BeautifulSoup (Python) for HTML parsing
+- PDF.js or PyPDF2 for PDF extraction
+
+**Scraping Frequency:**
+- **Emergency Orders:** Every 30 minutes (CRITICAL)
+- **Fishing Reports:** Every 6 hours
+- **Fish Counts:** Daily (12 AM Alaska time)
+- **Stocking Data:** Daily (during season)
+- **Regulations:** Annually + emergency order updates
+- **Species Info:** Quarterly (rarely changes)
+
+**Error Handling:**
+- Log all scraping errors
+- Fallback to last known good data
+- Alert developers if scraping fails >3 consecutive times
+
+**ADFG Website Terms of Service:**
+- Review ADFG terms of service for data usage
+- Consider reaching out to ADFG for official API or data partnership
+- Implement respectful scraping (reasonable request intervals, user agent identification)
+
+### 5.6 Security
+- **License Data:** Encrypted storage (AES-256)
+- **User Authentication:** OAuth 2.0 or Firebase Auth
+- **API Security:** JWT tokens, rate limiting
+- **HTTPS:** All API communications encrypted
+- **Privacy:** GDPR/CCPA compliant
+
+### 5.7 Performance
+- **App Launch Time:** <2 seconds
+- **Map Load Time:** <1 second (with caching)
+- **API Response Time:** <500ms (90th percentile)
+- **Image Loading:** Progressive, lazy loading
+- **App Size:** <100 MB (iOS), <150 MB (Android)
+
+### 5.8 Analytics
+- **Events to Track:**
+  - Screen views
+  - Feature usage (reports viewed, licenses accessed, etc.)
+  - Emergency order notifications opened
+  - Search queries
+  - Location access
+  - Crashes and errors
+- **Tools:** Firebase Analytics, Mixpanel, or Amplitude
+
+---
+
+## 6. DEVELOPMENT ROADMAP
+
+### Phase 1: MVP (3-4 months)
+**Goal:** Core functionality for launch
+**Features:**
+- ✓ Interactive map (home screen)
+- ✓ Emergency orders with push notifications
+- ✓ Digital regulations guide
+- ✓ Fishing reports
+- ✓ License wallet
+- ✓ Species identification
+- ✓ Basic weather/tides
+- ✓ User accounts and settings
+
+### Phase 2: Enhanced Features (2-3 months post-launch)
+**Features:**
+- ✓ Fish counts with charts
+- ✓ Stocking reports
+- ✓ Boat launch finder
+- ✓ Advanced weather (solunar, marine forecasts)
+- ✓ Offline map downloads
+- ✓ Harvest record tracking
+
+### Phase 3: Community & Planning (2-3 months)
+**Features:**
+- ✓ Trip planner
+- ✓ Catch log with statistics
+- ✓ User reviews for boat launches
+- ✓ Social sharing
+- ✓ Advanced analytics dashboard
+
+### Phase 4: Monetization & Growth (Ongoing)
+**Features:**
+- ✓ Premium subscription (ad-free, advanced features)
+- ✓ Guide/charter directory
+- ✓ Gear recommendations
+- ✓ Fishing tournaments
+- ✓ Integration with fishing lodges
+
+---
+
+## 7. MONETIZATION STRATEGY
+
+### 7.1 Revenue Models
+**Option 1: Freemium**
+- Free: Core features (regulations, emergency orders, reports)
+- Premium ($4.99/month or $39.99/year):
+  - Ad-free experience
+  - Offline maps
+  - Advanced trip planner
+  - Detailed fish count analytics
+  - Unlimited catch log entries
+  - Priority customer support
+
+**Option 2: One-Time Purchase**
+- $9.99 one-time fee for full access
+
+**Option 3: Sponsorship/Advertising**
+- Partner with Alaska tourism board
+- Fishing gear sponsors (Sitka Gear, Simms, etc.)
+- Charter/lodge advertising
+- In-app ads (non-intrusive banners)
+
+**Recommended:** Freemium model with advertising for free tier
+
+### 7.2 Projected Revenue (Year 1)
+- **Downloads:** 50,000
+- **Active Users:** 15,000 (30% conversion)
+- **Premium Subscribers:** 3,000 (20% of active users @ $39.99/year)
+- **Premium Revenue:** $119,970/year
+- **Ad Revenue:** $15,000/year (assuming $1 CPM, 1M impressions)
+- **Total:** ~$135,000/year
+
+---
+
+## 8. COMPLIANCE & LEGAL
+
+### 8.1 Data Usage
+- Review ADFG terms of service for data scraping
+- Consider formal data partnership with ADFG
+- Attribute all data sources properly
+- Do not claim official affiliation unless partnered
+
+### 8.2 Privacy Policy
+- Collect minimal user data (location only when app is open)
+- Transparent data usage disclosure
+- No selling of user data
+- GDPR/CCPA compliant
+
+### 8.3 Terms of Service
+- Disclaimer: App is informational only; users responsible for compliance with regulations
+- Not liable for outdated information
+- Users must verify regulations before fishing
+
+### 8.4 Licensing
+- QR code display is for convenience; users must have official license
+- App does not replace official license
+
+---
+
+## 9. SUCCESS METRICS & KPIs
+
+### 9.1 Product Metrics
+- **Downloads:** 50,000+ (Year 1)
+- **Monthly Active Users (MAU):** 15,000+ (peak season)
+- **Daily Active Users (DAU):** 3,000+ (peak season)
+- **Retention:** 60%+ month-over-month (season), 30%+ year-over-year
+- **Session Duration:** 5+ minutes average
+- **Sessions per Day:** 2+ per active user
+
+### 9.2 Feature Engagement
+- **Emergency Orders:** 80%+ notification open rate
+- **Fishing Reports:** 60%+ weekly engagement
+- **License Wallet:** 70%+ users add license
+- **Map Usage:** 80%+ users interact with map
+- **Regulations:** 50%+ users search regulations
+
+### 9.3 User Satisfaction
+- **App Store Rating:** 4.5+ stars
+- **NPS Score:** 50+
+- **Support Tickets:** <5% of users
+- **Crash Rate:** <1%
+
+### 9.4 Business Metrics
+- **Premium Conversion:** 20%+ of active users
+- **Customer Acquisition Cost (CAC):** <$10
+- **Lifetime Value (LTV):** $80+ (2-year subscription)
+- **LTV:CAC Ratio:** 8:1+
+
+---
+
+## 10. RISKS & MITIGATION
+
+### 10.1 Technical Risks
+**Risk:** ADFG website structure changes break scraping
+**Mitigation:** 
+- Implement robust error handling
+- Version control for scraping scripts
+- Automated testing of scraping
+- Fallback to last known good data
+- Alert system for scraping failures
+
+**Risk:** Data accuracy issues
+**Mitigation:**
+- Timestamp all data with "last updated"
+- Prominent disclaimers about verifying information
+- User reporting for inaccuracies
+
+### 10.2 Legal Risks
+**Risk:** ADFG prohibits data scraping
+**Mitigation:**
+- Proactively contact ADFG for partnership
+- Offer to share app analytics with ADFG
+- Respect robots.txt and rate limits
+- Have legal review terms of use
+
+**Risk:** Liability for outdated information
+**Mitigation:**
+- Clear disclaimers in ToS
+- Users responsible for verifying regulations
+- Insurance policy (E&O insurance)
+
+### 10.3 Market Risks
+**Risk:** Low adoption
+**Mitigation:**
+- Pre-launch marketing (fishing forums, Facebook groups)
+- Partner with fishing guides/lodges for promotion
+- App Store Optimization (ASO)
+- Content marketing (fishing blogs, YouTube)
+
+**Risk:** Competitor apps
+**Mitigation:**
+- First-mover advantage (no comprehensive Alaska app exists)
+- Official ADFG data integration (unique value)
+- Continuous feature development
+- Strong community building
+
+---
+
+## 11. LAUNCH PLAN
+
+### 11.1 Pre-Launch (2 months before)
+- Beta testing with 100 users (fishing guides, enthusiasts)
+- App Store submission and approval
+- Landing page with email signup
+- Social media presence (Instagram, Facebook, YouTube)
+- Press kit preparation
+
+### 11.2 Launch (Week 1)
+- Press release to Alaska media outlets
+- Post in fishing forums (Alaska Outdoors Forum, Reddit r/AlaskaFishing)
+- Facebook/Instagram ads targeting Alaska fishermen
+- Outreach to fishing influencers/YouTubers
+- Lodge/charter partnerships announced
+
+### 11.3 Post-Launch (Months 1-3)
+- Weekly feature updates
+- User feedback implementation
+- App Store optimization (keywords, screenshots)
+- Content marketing (blog posts, fishing tips)
+- Community building (in-app forums, social media)
+
+---
+
+## 12. SUPPORT & MAINTENANCE
+
+### 12.1 Customer Support
+- In-app support chat (Intercom or Zendesk)
+- Email support: support@alaskafishingapp.com
+- FAQ section
+- Video tutorials
+- Response time: <24 hours
+
+### 12.2 Maintenance
+- **Daily:** Monitor scraping, push notifications, server health
+- **Weekly:** Review user feedback, bug reports
+- **Monthly:** Feature updates, performance optimization
+- **Annually:** Major version updates, regulation updates
+
+### 12.3 Bug Tracking
+- User reporting in-app
+- Sentry or Crashlytics for crash reporting
+- Prioritization: Critical (24h), High (1 week), Medium (2 weeks), Low (backlog)
+
+---
+
+## 13. APPENDIX
+
+### 13.1 Complete URL Reference
+
+#### ADFG Main Pages
+- Home: https://www.adfg.alaska.gov/
+- Regulations: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.main
+- Licenses: https://www.adfg.alaska.gov/index.cfm?adfg=license.main
+- Species: https://www.adfg.alaska.gov/index.cfm?adfg=animals.listall
+- License Store: https://www.adfg.alaska.gov/Store/
+
+#### Sport Fishing Regulations by Region
+- Sport Fishing: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sport
+- Southeast: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.se_sportfish
+- Southcentral: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sc_sportfish
+- Interior: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.int_sportfish
+- Southwest: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sw_sportfish
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.ayk_sportfish
+
+#### Fishing Reports by Region
+- Main: https://www.adfg.alaska.gov/sf/FishingReports/
+- Southeast: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R1.Home
+- Southcentral: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R2.Home
+- Interior: https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R3.Home
+
+#### Emergency Orders by Region
+- Main: https://www.adfg.alaska.gov/sf/EONR/
+- Southeast: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R1
+- Southcentral: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R2
+- Interior: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R3
+- Southwest: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R4
+- Arctic-Yukon-Kuskokwim: https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R5
+
+#### Fish Counts
+- Main: https://www.adfg.alaska.gov/sf/FishCounts/
+- Upper Cook Inlet: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareaucicatch.ucimain
+- Copper River: http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareacoppercatch.salmonescape
+
+#### Stocking
+- Main: https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main
+
+#### Other
+- Boat Launches: https://www.adfg.alaska.gov/index.cfm?adfg=uselicense.docksramps
+- License Info: https://www.adfg.alaska.gov/index.cfm?adfg=license.general
+
+### 13.2 Target Species List (50+ species)
+**Salmon:**
+- Chinook (King) Salmon
+- Coho (Silver) Salmon
+- Sockeye (Red) Salmon
+- Pink (Humpy) Salmon
+- Chum (Dog) Salmon
+
+**Trout & Char:**
+- Rainbow Trout
+- Steelhead
+- Cutthroat Trout
+- Dolly Varden
+- Arctic Char
+- Lake Trout
+- Brook Trout
+
+**Grayling & Whitefish:**
+- Arctic Grayling
+- Humpback Whitefish
+- Round Whitefish
+
+**Pike & Burbot:**
+- Northern Pike
+- Burbot (Lingcod freshwater)
+
+**Marine Fish:**
+- Halibut
+- Lingcod
+- Rockfish (multiple species)
+- Pacific Cod
+- Sablefish (Black Cod)
+- Pollock
+
+**Bottomfish:**
+- Flounder
+- Sole
+
+**Shellfish:**
+- Dungeness Crab
+- King Crab
+- Snow Crab
+- Shrimp
+- Clams
+- Scallops
+
+### 13.3 Competitive Analysis
+**Existing Apps:**
+1. **ADFG Official App** (Google Play)
+   - Limited functionality
+   - Regulations only
+   - No real-time updates
+   - Opportunity: Comprehensive features, real-time data
+
+2. **Fishbrain** (General fishing app)
+   - Social fishing app
+   - Not Alaska-specific
+   - Opportunity: Alaska-focused, official ADFG data
+
+3. **FishAngler** (General fishing app)
+   - Catch logging
+   - Not regulation-focused
+   - Opportunity: Compliance and safety features
+
+**Competitive Advantage:**
+- Only comprehensive Alaska-specific fishing app
+- Official ADFG data integration
+- Real-time emergency orders
+- Offline functionality for remote areas
+- Location-aware regulations
+
+### 13.4 User Personas
+
+**Persona 1: Local Larry**
+- Age: 45-65
+- Residence: Alaska resident (30+ years)
+- Fishing Frequency: Weekly year-round
+- Skill Level: Expert
+- Needs: Quick access to emergency orders, fish counts, harvest records
+- Pain Points: Checking multiple websites, missing emergency orders
+
+**Persona 2: Tourist Ted**
+- Age: 35-55
+- Residence: Lower 48 visitor
+- Fishing Frequency: Once per year (Alaska vacation)
+- Skill Level: Intermediate
+- Needs: Regulations help, species ID, where to fish
+- Pain Points: Confusing regulations, don't know where to go
+
+**Persona 3: Guide Gloria**
+- Age: 30-50
+- Profession: Fishing guide
+- Fishing Frequency: Daily (seasonally)
+- Skill Level: Expert
+- Needs: Real-time info for clients, trip planning, multiple licenses
+- Pain Points: Keeping clients informed, changing conditions
+
+---
+
+## END OF PRD
+
+**Document Version:** 1.0
+**Last Updated:** February 9, 2026
+**Author:** [Your Name]
+**Status:** Draft for Review
+
+---
+
+**Next Steps:**
+1. Review PRD with stakeholders
+2. Technical feasibility assessment
+3. Contact ADFG for data partnership discussion
+4. Finalize feature prioritization
+5. Create detailed technical specifications
+6. Begin UI/UX design mockups
+7. Set up development environment
+8. Start Phase 1 development
