@@ -1,0 +1,269 @@
+{
+  "API_ENDPOINTS_MAPPING": [
+    {
+      "endpoint_name": "GET /api/fishing-reports",
+      "description": "Fetch all fishing reports by region",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/",
+          "region": "All Regions",
+          "type": "Landing page"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R1.Home",
+          "region": "Southeast Alaska",
+          "type": "Regional reports"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R2.Home",
+          "region": "Southcentral Alaska",
+          "type": "Regional reports"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R3.Home",
+          "region": "Interior Alaska",
+          "type": "Regional reports"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R4.Home",
+          "region": "Southwest Alaska",
+          "type": "Regional reports"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R5.Home",
+          "region": "Arctic-Yukon-Kuskokwim",
+          "type": "Regional reports"
+        }
+      ],
+      "data_to_extract": {
+        "report_id": "Unique identifier (generate from URL or date)",
+        "report_title": "Report headline/title",
+        "publication_date": "Date published (format: YYYY-MM-DD)",
+        "region": "Region code (R1-R5)",
+        "region_name": "Full region name",
+        "author": "Biologist/author name if available",
+        "water_body": "River, lake, or ocean area name",
+        "target_species": [
+          "salmon",
+          "trout",
+          "halibut"
+        ],
+        "catch_conditions": "Text: excellent, good, fair, poor, slow",
+        "water_conditions": {
+          "flow": "Flow rate if mentioned",
+          "temperature": "Water temperature if mentioned",
+          "clarity": "Clear, murky, stained, etc."
+        },
+        "techniques": "Recommended fishing techniques",
+        "gear": "Recommended gear/bait",
+        "full_report_text": "Complete report text",
+        "related_emergency_orders": [],
+        "coordinates": {
+          "latitude": "Lat if extractable",
+          "longitude": "Lng if extractable"
+        }
+      },
+      "scraping_notes": "Reports are HTML pages. Parse title, date, body text. May need to follow links to individual report pages.",
+      "update_frequency": "Every 6 hours during peak season (May-Sept), daily off-season",
+      "priority": "HIGH"
+    },
+    {
+      "endpoint_name": "GET /api/emergency-orders",
+      "description": "Fetch active and recent emergency orders",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/",
+          "region": "All Regions"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R1",
+          "region": "Southeast Alaska"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R2",
+          "region": "Southcentral Alaska"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R3",
+          "region": "Interior Alaska"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R4",
+          "region": "Southwest Alaska"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R5",
+          "region": "Arctic-Yukon-Kuskokwim"
+        }
+      ],
+      "data_to_extract": {
+        "order_id": "Emergency order number",
+        "title": "Order title",
+        "issue_date": "Date issued",
+        "effective_date": "When order takes effect",
+        "expiration_date": "When order expires",
+        "status": "ACTIVE, EXPIRED, SUPERSEDED",
+        "region": "Region code",
+        "fishery_type": "Sport, Personal Use, Subsistence, Commercial",
+        "affected_areas": [],
+        "species_affected": [],
+        "summary": "Brief summary",
+        "full_text": "Complete order text",
+        "pdf_url": "URL to PDF"
+      },
+      "scraping_notes": "CRITICAL - Check every 30 minutes. Trigger push notifications on new orders.",
+      "update_frequency": "Every 30 minutes",
+      "priority": "CRITICAL"
+    },
+    {
+      "endpoint_name": "GET /api/fish-counts",
+      "description": "Fetch fish count data from counting stations",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishCounts/"
+        },
+        {
+          "url": "http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareaucicatch.ucimain"
+        },
+        {
+          "url": "http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareacoppercatch.salmonescape"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/sf/FishCounts/index.cfm?ADFG=main.home"
+        }
+      ],
+      "data_to_extract": {
+        "station_id": "Unique identifier",
+        "station_name": "Counter name",
+        "location": {
+          "water_body": "River name",
+          "latitude": 0,
+          "longitude": 0
+        },
+        "counting_method": "Weir, Sonar, Tower",
+        "species": "Fish species",
+        "current_count": {
+          "date": "2026-02-09",
+          "daily_count": 0,
+          "cumulative_count": 0
+        },
+        "historical_data": [],
+        "five_year_average": {
+          "daily_average": 0,
+          "cumulative_average": 0
+        }
+      },
+      "update_frequency": "Daily at 12:00 AM Alaska Time",
+      "priority": "HIGH"
+    },
+    {
+      "endpoint_name": "GET /api/stocking",
+      "description": "Fetch fish stocking data",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main"
+        }
+      ],
+      "data_to_extract": {
+        "stocking_id": "Unique ID",
+        "location_name": "Lake/stream name",
+        "coordinates": {
+          "latitude": 0,
+          "longitude": 0
+        },
+        "stocking_date": "Date stocked",
+        "species": "Species stocked",
+        "number_stocked": 0,
+        "size": "Average size",
+        "ploidy": "Diploid or Triploid"
+      },
+      "update_frequency": "Daily during stocking season",
+      "priority": "MEDIUM"
+    },
+    {
+      "endpoint_name": "GET /api/regulations",
+      "description": "Fetch fishing regulations",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.main"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sport"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.se_sportfish"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sc_sportfish"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.int_sportfish"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sw_sportfish"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.ayk_sportfish"
+        }
+      ],
+      "data_to_extract": {
+        "regulation_id": "Unique ID",
+        "region": "Region name",
+        "management_area": "Specific area",
+        "species_regulations": [],
+        "methods_and_means": {},
+        "effective_date": "When regulations take effect"
+      },
+      "update_frequency": "Annually on April 15",
+      "priority": "CRITICAL"
+    },
+    {
+      "endpoint_name": "GET /api/species",
+      "description": "Fetch fish species data",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=animals.listall"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=species.main"
+        }
+      ],
+      "data_to_extract": {
+        "species_id": "Unique ID",
+        "common_name": "Common name",
+        "scientific_name": "Scientific name",
+        "description": {},
+        "images": [],
+        "similar_species": []
+      },
+      "update_frequency": "Quarterly",
+      "priority": "MEDIUM"
+    },
+    {
+      "endpoint_name": "GET /api/boat-launches",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=uselicense.docksramps"
+        }
+      ],
+      "update_frequency": "Quarterly",
+      "priority": "LOW"
+    },
+    {
+      "endpoint_name": "GET /api/licenses",
+      "source_urls": [
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=license.main"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/index.cfm?adfg=license.general"
+        },
+        {
+          "url": "https://www.adfg.alaska.gov/Store/"
+        }
+      ],
+      "update_frequency": "Annually",
+      "priority": "MEDIUM"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+API Endpoint,Priority,Update Frequency,Source URL,Region,Key Data Fields
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/,All Regions,"report_id, report_title, publication_date, region, region_name"
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R1.Home,Southeast Alaska,"report_id, report_title, publication_date, region, region_name"
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R2.Home,Southcentral Alaska,"report_id, report_title, publication_date, region, region_name"
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R3.Home,Interior Alaska,"report_id, report_title, publication_date, region, region_name"
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R4.Home,Southwest Alaska,"report_id, report_title, publication_date, region, region_name"
+GET /api/fishing-reports,HIGH,"Every 6 hours during peak season (May-Sept), daily off-season",https://www.adfg.alaska.gov/sf/FishingReports/index.cfm?ADFG=R5.Home,Arctic-Yukon-Kuskokwim,"report_id, report_title, publication_date, region, region_name"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/,All Regions,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R1,Southeast Alaska,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R2,Southcentral Alaska,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R3,Interior Alaska,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R4,Southwest Alaska,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/emergency-orders,CRITICAL,Every 30 minutes,https://www.adfg.alaska.gov/sf/EONR/index.cfm?ADFG=region.R5,Arctic-Yukon-Kuskokwim,"order_id, title, issue_date, effective_date, expiration_date"
+GET /api/fish-counts,HIGH,Daily at 12:00 AM Alaska Time,https://www.adfg.alaska.gov/sf/FishCounts/,All,"station_id, station_name, location, counting_method, species"
+GET /api/fish-counts,HIGH,Daily at 12:00 AM Alaska Time,http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareaucicatch.ucimain,All,"station_id, station_name, location, counting_method, species"
+GET /api/fish-counts,HIGH,Daily at 12:00 AM Alaska Time,http://www.adfg.alaska.gov/index.cfm?adfg=commercialbyareacoppercatch.salmonescape,All,"station_id, station_name, location, counting_method, species"
+GET /api/fish-counts,HIGH,Daily at 12:00 AM Alaska Time,https://www.adfg.alaska.gov/sf/FishCounts/index.cfm?ADFG=main.home,All,"station_id, station_name, location, counting_method, species"
+GET /api/stocking,MEDIUM,Daily during stocking season,https://www.adfg.alaska.gov/index.cfm?adfg=SportStockingHatcheriesSearch.main,All,"stocking_id, location_name, coordinates, stocking_date, species"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.main,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sport,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.se_sportfish,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sc_sportfish,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.int_sportfish,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.sw_sportfish,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/regulations,CRITICAL,Annually on April 15,https://www.adfg.alaska.gov/index.cfm?adfg=fishregulations.ayk_sportfish,All,"regulation_id, region, management_area, species_regulations, methods_and_means"
+GET /api/species,MEDIUM,Quarterly,https://www.adfg.alaska.gov/index.cfm?adfg=animals.listall,All,"species_id, common_name, scientific_name, description, images"
+GET /api/species,MEDIUM,Quarterly,https://www.adfg.alaska.gov/index.cfm?adfg=species.main,All,"species_id, common_name, scientific_name, description, images"
+GET /api/boat-launches,LOW,Quarterly,https://www.adfg.alaska.gov/index.cfm?adfg=uselicense.docksramps,All,See JSON
+GET /api/licenses,MEDIUM,Annually,https://www.adfg.alaska.gov/index.cfm?adfg=license.main,All,See JSON
+GET /api/licenses,MEDIUM,Annually,https://www.adfg.alaska.gov/index.cfm?adfg=license.general,All,See JSON
+GET /api/licenses,MEDIUM,Annually,https://www.adfg.alaska.gov/Store/,All,See JSON

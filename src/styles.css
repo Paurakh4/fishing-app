@@ -1,0 +1,91 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Roboto', sans-serif;
+
+  --color-primary-50: #eef8ff;
+  --color-primary-100: #d9efff;
+  --color-primary-200: #bce2ff;
+  --color-primary-300: #8eccff;
+  --color-primary-400: #59adff;
+  --color-primary-500: #2d89ff;
+  --color-primary-600: #0d66eb;
+  --color-primary-700: #003D5C;
+  --color-primary-800: #08406f;
+  --color-primary-900: #0c365b;
+  --color-primary-950: #08223d;
+
+  --color-secondary-50: #f1f9ec;
+  --color-secondary-100: #dfeecf;
+  --color-secondary-200: #c5e1a4;
+  --color-secondary-300: #a3d172;
+  --color-secondary-400: #82be44;
+  --color-secondary-500: #64a226;
+  --color-secondary-600: #4d821b;
+  --color-secondary-700: #2D5016;
+  --color-secondary-800: #325117;
+  --color-secondary-900: #2a4316;
+  --color-secondary-950: #142507;
+
+  --color-accent-50: #fff3ec;
+  --color-accent-100: #ffe4d3;
+  --color-accent-200: #ffc9a8;
+  --color-accent-300: #ffa676;
+  --color-accent-400: #ff7d42;
+  --color-accent-500: #FF6B35;
+  --color-accent-600: #f04b12;
+  --color-accent-700: #c7360c;
+  --color-accent-800: #9e2b0f;
+  --color-accent-900: #7f2610;
+  --color-accent-950: #451005;
+
+  --color-surface-50: #f8f9fa;
+  --color-surface-100: #f1f3f5;
+  --color-surface-200: #e9ecef;
+  --color-surface-300: #dee2e6;
+  --color-surface-400: #ced4da;
+  --color-surface-500: #adb5bd;
+  --color-surface-600: #868e96;
+  --color-surface-700: #495057;
+  --color-surface-800: #343a40;
+  --color-surface-900: #212529;
+  --color-surface-950: #121212;
+
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+  
+  --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+@layer base {
+  body {
+    @apply bg-surface-100 text-surface-900 font-sans antialiased selection:bg-primary-200 selection:text-primary-900;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-full font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800;
+  }
+  .btn-secondary {
+    @apply bg-secondary-200 text-secondary-900 hover:bg-secondary-300 active:bg-secondary-400;
+  }
+  .btn-tonal {
+    @apply bg-surface-200 text-surface-900 hover:bg-surface-300 active:bg-surface-400;
+  }
+  
+  .card {
+    @apply bg-white rounded-3xl p-4 overflow-hidden border border-surface-200;
+  }
+  
+  .input {
+    @apply w-full px-4 py-3 rounded-xl bg-surface-100 border-none focus:ring-2 focus:ring-primary-500 outline-none transition-all placeholder:text-surface-500;
+  }
+}
+
